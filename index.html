@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二年级加油，我们一直在</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#EC4899',
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace']
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 3s infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'rainbow': 'rainbow 6s linear infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        rainbow: {
+                            '0%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' },
+                            '100%': { backgroundPosition: '0% 50%' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .text-shadow-lg {
+                text-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            }
+            .bg-gradient-rainbow {
+                background: linear-gradient(124deg, #ff2400, #e81d1d, #e8b71d, #e3e81d, #1de840, #1ddde8, #2b1de8, #dd00f3, #dd00f3);
+                background-size: 1800% 1800%;
+                animation: rainbow 6s linear infinite;
+            }
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.25);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+            }
+        }
+    </style>
+    <style>
+        /* 自定义样式 */
+        body {
+            overflow: hidden;
+            background-color: #000;
+            height: 100vh;
+        }
+        
+        /* 七彩爱心弹窗 */
+        .love-popup {
+            position: absolute;
+            border-radius: 8px;
+            padding: 15px;
+            color: white;
+            font-family: 'Comic Sans MS', cursive;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            transform: scale(0);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            opacity: 0;
+            z-index: 100;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .love-popup.show {
+            transform: scale(1);
+            opacity: 1;
+        }
+        
+        /* 粒子效果 */
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            opacity: 0;
+            animation: particle-animation 3s ease-in-out;
+        }
+        
+        @keyframes particle-animation {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+        
+        /* 大爱心动画 */
+        .big-heart {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 150px;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+            z-index: 200;
+            animation: heart-animation 1.5s ease-in-out;
+        }
+        
+        @keyframes heart-animation {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            20% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            40% { transform: translate(-50%, -50%) scale(1); }
+            60% { transform: translate(-50%, -50%) scale(1.1); }
+            80% { transform: translate(-50%, -50%) scale(1); }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        
+        /* 文字效果 */
+        .love-text {
+            position: absolute;
+            top: 60%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-family: 'Comic Sans MS', cursive;
+            font-size: 24px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            opacity: 0;
+            z-index: 200;
+            animation: text-animation 1s ease-in-out 1.5s forwards;
+        }
+        
+        @keyframes text-animation {
+            from { opacity: 0; transform: translate(-50%, -40%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+        
+        /* 控制按钮 */
+        .control-button {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            z-index: 300;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .control-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-50%) scale(1.05);
+        }
+        
+        /* 彩虹渐变动画 */
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* 浮动动画 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.05); }
+        }
+    </style>
+</head>
+<body class="bg-black text-white min-h-screen overflow-hidden">
+    <!-- 背景星空 -->
+    <div id="stars" class="stars"></div>
+    
+    <!-- 大爱心 -->
+    <div id="bigHeart" class="big-heart">❤</div>
+    
+    <!-- 重要标语 -->
+    <div id="importantMessage" class="love-text text-center px-4"></div>
+    
+    <!-- 预览弹窗容器 -->
+    <div id="popupContainer" class="fixed inset-0 pointer-events-none z-50"></div>
+    
+    <!-- 粒子容器 -->
+    <div id="particlesContainer" class="fixed inset-0 pointer-events-none z-40"></div>
+
+    <!-- 预览弹窗容器 -->
+    <div id="popupContainer" class="fixed inset-0 pointer-events-none z-50"></div>
+
+    <script>
+        // 创建星空背景
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 200;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                // 随机大小
+                const size = Math.random() * 3 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                
+                // 随机位置
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                
+                // 随机透明度和动画延迟
+                star.style.opacity = Math.random() * 0.8 + 0.2;
+                star.style.animationDelay = `${Math.random() * 4}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // 创建粒子效果
+        function createParticles(x, y, count, color) {
+            const particlesContainer = document.getElementById('particlesContainer');
+            
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // 随机大小
+                const size = Math.random() * 6 + 2;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // 位置
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                
+                // 颜色
+                particle.style.backgroundColor = color || getRandomRainbowColor();
+                
+                // 随机运动方向和距离
+                const tx = (Math.random() - 0.5) * 200;
+                const ty = (Math.random() - 0.5) * 200;
+                particle.style.setProperty('--tx', `${tx}px`);
+                particle.style.setProperty('--ty', `${ty}px`);
+                
+                // 随机动画延迟
+                particle.style.animationDelay = `${Math.random() * 0.5}s`;
+                
+                particlesContainer.appendChild(particle);
+                
+                // 动画结束后移除粒子
+                setTimeout(() => {
+                    if (particlesContainer.contains(particle)) {
+                        particlesContainer.removeChild(particle);
+                    }
+                }, 3000);
+            }
+        }
+        
+        // 获取随机彩虹颜色
+        function getRandomRainbowColor() {
+            const colors = [
+                '#ff0000', '#ff7f00', '#ffff00', 
+                '#00ff00', '#0000ff', '#4b0082', '#8b00ff'
+            ];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // 获取随机渐变背景
+        function getRandomGradient() {
+            const colors = [
+                '#ff0000', '#ff7f00', '#ffff00', 
+                '#00ff00', '#0000ff', '#4b0082', '#8b00ff'
+            ];
+            
+            const color1 = colors[Math.floor(Math.random() * colors.length)];
+            let color2;
+            do {
+                color2 = colors[Math.floor(Math.random() * colors.length)];
+            } while (color2 === color1);
+            
+            return `linear-gradient(135deg, ${color1} 0%, ${color2} 100%)`;
+        }
+        
+        // 创建七彩渐变弹窗
+        function createLovePopup(container, texts) {
+            const popup = document.createElement('div');
+            popup.className = 'love-popup floating';
+            
+            // 设置渐变背景
+            popup.style.background = getRandomGradient();
+            
+            // 随机位置
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            const x = Math.random() * (screenWidth - 200);
+            const y = Math.random() * (screenHeight - 100);
+            
+            popup.style.left = `${x}px`;
+            popup.style.top = `${y}px`;
+            
+            // 随机文本
+            const text = texts[Math.floor(Math.random() * texts.length)];
+            popup.textContent = text;
+            
+            // 随机大小
+            const scale = Math.random() * 0.3 + 0.8;
+            popup.style.transform = `scale(${scale})`;
+            
+            container.appendChild(popup);
+            
+            // 显示弹窗
+            setTimeout(() => {
+                popup.classList.add('show');
+                
+                // 在弹窗位置创建粒子效果
+                createParticles(x + 100, y + 40, 15, getRandomRainbowColor());
+                
+                // 3-5秒后隐藏弹窗
+                const hideDelay = Math.random() * 2000 + 3000;
+                setTimeout(() => {
+                    popup.classList.remove('show');
+                    
+                    setTimeout(() => {
+                        if (container.contains(popup)) {
+                            container.removeChild(popup);
+                        }
+                    }, 500);
+                }, hideDelay);
+            }, 100);
+        }
+        
+        // 主动画效果
+        function startAnimation() {
+            const popupContainer = document.getElementById('popupContainer');
+            const bigHeart = document.getElementById('bigHeart');
+            const importantMessage = document.getElementById('importantMessage');
+            
+            // 显示大爱心和重要标语
+            setTimeout(() => {
+                bigHeart.classList.add('show');
+                
+                // 交替显示重要标语
+                const messages = [
+                    "语文学习路上有你有我有主讲",
+                    "二年级加油 我们一直在"
+                ];
+                importantMessage.textContent = messages[Math.floor(Math.random() * messages.length)];
+                importantMessage.style.display = 'block';
+                
+                // 在大爱心位置创建粒子效果
+                createParticles(window.innerWidth / 2, window.innerHeight / 2, 50, '#ff6b6b');
+                
+                // 3秒后隐藏大爱心和标语，显示小弹窗
+                setTimeout(() => {
+                    bigHeart.classList.remove('show');
+                    importantMessage.style.display = 'none';
+                    
+                    setTimeout(() => {
+                        // 创建多个小弹窗
+                        const loveTexts = [
+                            "语文学习路上有你有我有主讲",
+                            "二年级加油 我们一直在",
+                            "每一天都是新的开始",
+                            "你的笑容是最美的风景",
+                            "小小的你，大大的梦想",
+                            "努力就会有收获",
+                            "相信自己，你最棒",
+                            "知识就是力量",
+                            "勇敢做自己",
+                            "每一天都在进步",
+                            "学习是快乐的旅程",
+                            "你是独一无二的",
+                            "保持好奇心",
+                            "善良是最好的品质",
+                            "坚持就是胜利",
+                            "你比自己想象的更强大",
+                            "今天也要加油呀"
+                        ];
+                        
+                        // 创建30个弹窗，间隔显示
+                        for (let i = 0; i < 30; i++) {
+                            setTimeout(() => {
+                                createLovePopup(popupContainer, loveTexts);
+                            }, i * 150);
+                        }
+                        
+                        // 弹窗显示一段时间后，再次显示大爱心和标语
+                        setTimeout(() => {
+                            bigHeart.classList.add('show');
+                            importantMessage.textContent = messages[Math.floor(Math.random() * messages.length)];
+                            importantMessage.style.display = 'block';
+                            createParticles(window.innerWidth / 2, window.innerHeight / 2, 50, '#ff6b6b');
+                            
+                            // 3秒后隐藏大爱心和标语
+                            setTimeout(() => {
+                                bigHeart.classList.remove('show');
+                                importantMessage.style.display = 'none';
+                                
+                                // 循环动画
+                                setTimeout(() => {
+                                    startAnimation();
+                                }, 1000);
+                            }, 3000);
+                        }, 8000);
+                    }, 500);
+                }, 3000);
+            }, 500);
+        }
+        
+        // 页面加载完成后自动开始动画
+        document.addEventListener('DOMContentLoaded', () => {
+            // 创建星空背景
+            createStars();
+            
+            // 开始主动画
+            startAnimation();
+            
+            // 点击屏幕也可以创建粒子效果
+            document.addEventListener('click', (e) => {
+                createParticles(e.clientX, e.clientY, 20, getRandomRainbowColor());
+                
+                // 随机创建弹窗
+                if (Math.random() > 0.5) {
+                    const loveTexts = [
+                        "太棒了！继续加油",
+                        "你真的很努力",
+                        "为你点赞",
+                        "继续保持哦",
+                        "你是最棒的",
+                        "今天也很精彩"
+                    ];
+                    createLovePopup(
+                        document.getElementById('popupContainer'), 
+                        loveTexts
+                    );
+                }
+            });
+        });
+    </script>
+</body>
+</html>
